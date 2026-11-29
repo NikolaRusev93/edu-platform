@@ -3,10 +3,8 @@
 # (Aurora was the first choice, but AWS Free plan accounts can't create Aurora
 # clusters through the standard API that Terraform uses.)
 #
-# The subnet group already uses the PUBLIC subnets, because moving an RDS
-# instance to a different subnet group later means rebuilding it. The database
-# is NOT reachable from the internet yet: publicly_accessible = false and the
-# security group allows no inbound traffic. Task 4 flips both.
+# Step 4: the database lives in the PUBLIC subnets and is publicly accessible,
+# but the security group only lets in the IP ranges in var.db_allowed_cidrs.
 
 resource "aws_db_subnet_group" "db" {
   name        = "${local.name}-db"
@@ -18,7 +16,19 @@ resource "aws_security_group" "db" {
   name        = "${local.name}-db"
   description = "Access to the ${local.name} PostgreSQL database"
   vpc_id      = module.vpc.vpc_id
-  # No ingress rules yet. Task 4 adds one for your own IP on port 5432.
+}
+
+# Step 4: allow PostgreSQL (5432) only from the IP ranges you list in
+# terraform.tfvars (gitignored), e.g. your home IP as "x.x.x.x/32".
+resource "aws_vpc_security_group_ingress_rule" "db_postgres" {
+  for_each = toset(var.db_allowed_cidrs)
+
+  security_group_id = aws_security_group.db.id
+  description       = "PostgreSQL from ${each.value}"
+  ip_protocol       = "tcp"
+  from_port         = 5432
+  to_port           = 5432
+  cidr_ipv4         = each.value
 }
 
 resource "aws_vpc_security_group_egress_rule" "db_all" {
@@ -47,7 +57,7 @@ resource "aws_db_instance" "postgres" {
 
   db_subnet_group_name   = aws_db_subnet_group.db.name
   vpc_security_group_ids = [aws_security_group.db.id]
-  publicly_accessible    = false # task 4 turns this on
+  publicly_accessible    = true # step 4: gets a public IP in the public subnets
   multi_az               = false
 
   # Test settings: easy to tear down, minimal backups.

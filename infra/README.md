@@ -8,6 +8,7 @@ Each task lands on its own branch and is merged into `main` through a PR.
 | 1 | Terraform project, AWS provider, profile `edu-platform` | `versions.tf`, `variables.tf`, `main.tf`, `outputs.tf` |
 | 2 | VPC across 3 AZs: 3 public + 3 private subnets, no NAT gateway | `vpc.tf` |
 | 3 | RDS for PostgreSQL 17 on free-tier db.t4g.micro, 20 GB, test settings | `rds.tf` |
+| 4 | Database in a public subnet, publicly accessible, port 5432 open only to `db_allowed_cidrs` | `rds.tf`, `terraform.tfvars` |
 
 ## Prerequisites (Windows)
 

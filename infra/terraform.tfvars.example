@@ -3,3 +3,6 @@ aws_region  = "eu-north-1"
 aws_profile = "edu-platform"
 project     = "edu-platform"
 environment = "dev"
+
+# Your public IP (find it at https://checkip.amazonaws.com) followed by /32.
+db_allowed_cidrs = ["203.0.113.7/32"]

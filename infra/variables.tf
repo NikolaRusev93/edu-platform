@@ -34,6 +34,17 @@ variable "postgres_engine_version" {
   default     = "17.9"
 }
 
+variable "db_allowed_cidrs" {
+  description = "IP ranges allowed to reach PostgreSQL on port 5432, e.g. [\"203.0.113.7/32\"]. Set in terraform.tfvars."
+  type        = list(string)
+  default     = []
+
+  validation {
+    condition     = alltrue([for c in var.db_allowed_cidrs : can(cidrhost(c, 0)) && c != "0.0.0.0/0"])
+    error_message = "Each entry must be a valid CIDR, and 0.0.0.0/0 (the whole internet) is not allowed."
+  }
+}
+
 variable "db_instance_class" {
   description = "RDS instance size. db.t4g.micro is free-tier eligible."
   type        = string
