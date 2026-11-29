@@ -6,6 +6,7 @@ Each task lands on its own branch and is merged into `main` through a PR.
 | Task | What | Files |
 |---|---|---|
 | 1 | Terraform project, AWS provider, profile `edu-platform` | `versions.tf`, `variables.tf`, `main.tf`, `outputs.tf` |
+| 2 | VPC across 3 AZs: 3 public + 3 private subnets, no NAT gateway | `vpc.tf` |
 
 ## Prerequisites (Windows)
 
