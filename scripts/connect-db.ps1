@@ -3,7 +3,7 @@
 # The token is valid for 15 minutes and is only used to open the connection.
 
 param(
-    [string]$Profile = "edu-platform",
+    [string]$AwsProfile = "edu-platform",
     [string]$Region  = "eu-north-1",
     [string]$DbUser  = "edu_iam_user"
 )
@@ -18,7 +18,7 @@ $dbHost = terraform -chdir="$PSScriptRoot\..\infra" output -raw db_endpoint
 
 $env:PGPASSWORD = aws rds generate-db-auth-token `
     --hostname $dbHost --port 5432 --username $DbUser `
-    --region $Region --profile $Profile
+    --region $Region --profile $AwsProfile
 
 try {
     & $psql "host=$dbHost port=5432 dbname=edu user=$DbUser sslmode=require"
