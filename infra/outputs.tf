@@ -14,12 +14,12 @@ output "private_subnet_ids" {
   value = module.vpc.private_subnets
 }
 
-output "aurora_endpoint" {
-  description = "Writer endpoint of the Aurora cluster."
-  value       = aws_rds_cluster.aurora.endpoint
+output "db_endpoint" {
+  description = "Hostname of the PostgreSQL database."
+  value       = aws_db_instance.postgres.address
 }
 
-output "aurora_master_secret_arn" {
+output "db_master_secret_arn" {
   description = "Secrets Manager secret holding the generated master password."
-  value       = aws_rds_cluster.aurora.master_user_secret[0].secret_arn
+  value       = aws_db_instance.postgres.master_user_secret[0].secret_arn
 }

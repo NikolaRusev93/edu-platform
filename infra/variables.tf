@@ -28,14 +28,14 @@ variable "vpc_cidr" {
   default     = "10.0.0.0/16"
 }
 
-variable "aurora_engine_version" {
-  description = "Aurora PostgreSQL engine version. Needs 16.3+ or 17.x for scale-to-zero."
+variable "postgres_engine_version" {
+  description = "RDS for PostgreSQL engine version."
   type        = string
-  default     = "17.11"
+  default     = "17.9"
 }
 
-variable "aurora_max_acu" {
-  description = "Maximum Aurora Serverless v2 capacity units. 1 ACU is about 2 GiB of memory."
-  type        = number
-  default     = 2
+variable "db_instance_class" {
+  description = "RDS instance size. db.t4g.micro is free-tier eligible."
+  type        = string
+  default     = "db.t4g.micro"
 }
