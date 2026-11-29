@@ -33,3 +33,32 @@ resource "postgresql_grant" "iam_user_connect" {
   object_type = "database"
   privileges  = ["CONNECT"]
 }
+
+# Step 7: the "app" schema, owned by the IAM login so it can create tables in it.
+resource "postgresql_schema" "app" {
+  name         = "app"
+  owner        = postgresql_role.iam_user.name
+  drop_cascade = true # destroying the schema also drops its tables
+
+  depends_on = [postgresql_grant.iam_user_connect]
+}
+
+# The PostgreSQL provider has no table resource, so Terraform runs a SQL file
+# with psql, logged in as edu_iam_user with an IAM token (steps 5-6).
+# It re-runs whenever the SQL file changes; the SQL itself is idempotent.
+resource "terraform_data" "users_table" {
+  triggers_replace = {
+    sql    = filesha256("${path.module}/../sql/001_create_users.sql")
+    schema = postgresql_schema.app.id
+  }
+
+  provisioner "local-exec" {
+    interpreter = ["PowerShell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File"]
+    command     = "${path.module}/../scripts/run-sql.ps1"
+    # Arguments go via environment so the endpoint never needs quoting.
+    environment = {
+      DB_HOST  = aws_db_instance.postgres.address
+      SQL_FILE = abspath("${path.module}/../sql/001_create_users.sql")
+    }
+  }
+}

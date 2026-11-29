@@ -11,6 +11,12 @@ Each task lands on its own branch and is merged into `main` through a PR.
 | 4 | Database in a public subnet, publicly accessible, port 5432 open only to `db_allowed_cidrs` | `rds.tf`, `terraform.tfvars` |
 | 5 | IAM database authentication on, `rds-db:connect` policy for IAM user `terraform` as DB user `edu_iam_user` | `rds.tf`, `iam_db_auth.tf` |
 | 6 | `edu_iam_user` login (member of `rds_iam`) via the PostgreSQL provider; local `psql` connects with an IAM token | `postgres.tf`, `../scripts/connect-db.ps1` |
+| 7 | `app` schema (PostgreSQL provider) and `app.users` table (SQL run by Terraform as `edu_iam_user` with an IAM token) | `postgres.tf`, `../sql/001_create_users.sql`, `../scripts/run-sql.ps1` |
+
+Note for step 7: the `cyrilgdn/postgresql` provider has no table resource, so the
+table is created by a `terraform_data` resource that runs the SQL file through
+`psql`. It re-runs when the SQL file changes. It uses a Windows PowerShell
+interpreter.
 
 ## Connect to the database with IAM (step 6)
 
