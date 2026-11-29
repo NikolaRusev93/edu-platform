@@ -10,6 +10,24 @@ Each task lands on its own branch and is merged into `main` through a PR.
 | 3 | RDS for PostgreSQL 17 on free-tier db.t4g.micro, 20 GB, test settings | `rds.tf` |
 | 4 | Database in a public subnet, publicly accessible, port 5432 open only to `db_allowed_cidrs` | `rds.tf`, `terraform.tfvars` |
 | 5 | IAM database authentication on, `rds-db:connect` policy for IAM user `terraform` as DB user `edu_iam_user` | `rds.tf`, `iam_db_auth.tf` |
+| 6 | `edu_iam_user` login (member of `rds_iam`) via the PostgreSQL provider; local `psql` connects with an IAM token | `postgres.tf`, `../scripts/connect-db.ps1` |
+
+## Connect to the database with IAM (step 6)
+
+Install the psql client only (no local server):
+
+```powershell
+winget install --id PostgreSQL.PostgreSQL.17 -e --override "--mode unattended --unattendedmodeui none --disable-components server,pgAdmin,stackbuilder"
+```
+
+Then, from the repo root:
+
+```powershell
+.\scripts\connect-db.ps1
+```
+
+The script asks AWS for a 15-minute IAM token (`aws rds generate-db-auth-token`)
+and uses it as the password. No database password is stored anywhere.
 
 ## Prerequisites (Windows)
 
