@@ -1,0 +1,36 @@
+# edu-platform infrastructure
+
+Terraform for the educational app, built step by step in `eu-north-1`.
+Each task lands on its own branch and is merged into `main` through a PR.
+
+| Task | What | Files |
+|---|---|---|
+| 1 | Terraform project, AWS provider, profile `edu-platform` | `versions.tf`, `variables.tf`, `main.tf`, `outputs.tf` |
+
+## Prerequisites (Windows)
+
+```powershell
+winget install --id Hashicorp.Terraform -e
+winget install --id Amazon.AWSCLI -e
+winget install --id Git.Git -e
+```
+
+## AWS credentials (never commit or share keys)
+
+```powershell
+aws configure --profile edu-platform
+aws sts get-caller-identity --profile edu-platform
+```
+
+## Usage
+
+```powershell
+cd infra
+terraform init
+terraform plan      # read-only, costs nothing
+terraform apply     # creates resources, asks for "yes"
+terraform destroy   # removes everything
+```
+
+State is local (`infra/terraform.tfstate`, gitignored). See the commented
+`backend "s3"` block in `versions.tf` to move it to S3 later.
