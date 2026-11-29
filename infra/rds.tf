@@ -58,7 +58,9 @@ resource "aws_db_instance" "postgres" {
   db_subnet_group_name   = aws_db_subnet_group.db.name
   vpc_security_group_ids = [aws_security_group.db.id]
   publicly_accessible    = true # step 4: gets a public IP in the public subnets
-  multi_az               = false
+
+  iam_database_authentication_enabled = true # step 5
+  multi_az                            = false
 
   # Test settings: easy to tear down, minimal backups.
   backup_retention_period      = 1

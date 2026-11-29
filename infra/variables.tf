@@ -45,6 +45,12 @@ variable "db_allowed_cidrs" {
   }
 }
 
+variable "db_iam_principal_user" {
+  description = "IAM user allowed to log in to PostgreSQL with IAM tokens."
+  type        = string
+  default     = "terraform"
+}
+
 variable "db_instance_class" {
   description = "RDS instance size. db.t4g.micro is free-tier eligible."
   type        = string
