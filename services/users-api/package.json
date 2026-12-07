@@ -1,0 +1,18 @@
+{
+  "name": "edu-users-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Lambda behind API Gateway: create, read, edit and delete users in app.users (PostgreSQL).",
+  "type": "module",
+  "main": "src/index.mjs",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@aws-sdk/rds-signer": "^3.1185.0",
+    "pg": "^8.23.1"
+  }
+}
