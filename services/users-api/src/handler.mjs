@@ -1,11 +1,14 @@
 // Request handling for the users API, kept free of AWS and database setup so it
 // can be tested with a fake `query` function (see test/handler.test.mjs).
 //
-// Routes (API Gateway HTTP API, payload format 2.0):
+// Routes (API Gateway REST API, Lambda proxy integration). API Gateway already
+// checks request bodies against JSON schemas (infra/api_gateway.tf); these
+// checks stay as a second layer and cover what the gateway can't:
 //   POST   /v1/users        create a user          -> 201 + user
 //   GET    /v1/users/{id}   read a user            -> 200 + user
 //   PUT    /v1/users/{id}   edit some or all fields -> 200 + user
 //   DELETE /v1/users/{id}   delete a user          -> 204
+// (the {id} format, trimming, and bodies sent without a JSON content type).
 
 const ROLES = ["student", "teacher", "admin"];
 
@@ -159,14 +162,17 @@ export function createHandler({ query }) {
   };
 
   return async function handler(event) {
-    const route = routes[event.routeKey];
+    // REST API events carry the method and resource template separately
+    // ("PUT" + "/v1/users/{id}"); HTTP API events carry a routeKey.
+    const routeKey = event.routeKey ?? `${event.httpMethod} ${event.resource}`;
+    const route = routes[routeKey];
     if (!route) return error(404, "Not found.");
     try {
       return await route(event);
     } catch (caught) {
       const err = fromDbError(caught);
       if (err instanceof HttpError) return error(err.statusCode, err.message, err.details);
-      console.error("Unhandled error", { routeKey: event.routeKey, err });
+      console.error("Unhandled error", { routeKey, err });
       return error(500, "Internal error.");
     }
   };

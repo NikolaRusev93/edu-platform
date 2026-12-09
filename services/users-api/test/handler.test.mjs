@@ -127,6 +127,19 @@ test("unexpected database errors return 500 without details", async () => {
   }
 });
 
+test("REST API events (httpMethod + resource) are routed", async () => {
+  const { calls, handler } = fakeDb();
+  const res = await handler({
+    httpMethod: "PUT",
+    resource: "/v1/users/{id}",
+    pathParameters: { id: "7" },
+    body: JSON.stringify({ fullName: "Ana" }),
+    isBase64Encoded: false,
+  });
+  assert.equal(res.statusCode, 200);
+  assert.deepEqual(calls[0].params, ["Ana", "7"]);
+});
+
 test("unknown routes return 404", async () => {
   const { handler } = fakeDb();
   assert.equal((await handler(event("PATCH /v1/users/{id}", { id: "1" }))).statusCode, 404);

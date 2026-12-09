@@ -19,7 +19,15 @@ Each task lands on its own branch and is merged into `main` through a PR.
 |---|---|---|
 | 1 | DB login `edu_api` (IAM auth) allowed only `SELECT/INSERT/UPDATE/DELETE` on `app.users` | `users_api_db.tf`, `../sql/002_grant_api_user.sql` |
 | 2 | Lambda (Node.js 22, arm64) in the private subnets; DB security group lets in the Lambda's security group on 5432 | `lambda_users.tf`, `../services/users-api/` |
-| 3 | HTTP API Gateway: `POST /v1/users`, `GET`/`PUT`/`DELETE /v1/users/{id}`, throttled to 10 req/s, access logs | `api_gateway.tf` |
+| 3 | API Gateway: `POST /v1/users`, `GET`/`PUT`/`DELETE /v1/users/{id}`, throttled to 10 req/s, access logs | `api_gateway.tf` |
+
+**Task 3: request validation**
+
+| Part | What | Files |
+|---|---|---|
+| 1 | HTTP API replaced by a REST API, since only REST APIs validate bodies. JSON schema models `CreateUser` and `UpdateUser`, a request validator, and a JSON `400` gateway response. The API URL now ends in the stage name (`/dev`). | `api_gateway.tf` |
+| 2 | Lambda accepts REST API events and keeps its own checks | `../services/users-api/src/handler.mjs` |
+| 3 | Account-level CloudWatch role for API Gateway (REST APIs need it to write access logs) | `api_gateway.tf` |
 
 Note for step 7: the `cyrilgdn/postgresql` provider has no table resource, so the
 table is created by a `terraform_data` resource that runs the SQL file through
