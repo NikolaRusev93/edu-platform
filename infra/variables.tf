@@ -40,8 +40,8 @@ variable "db_allowed_cidrs" {
   default     = []
 
   validation {
-    condition     = alltrue([for c in var.db_allowed_cidrs : can(cidrhost(c, 0)) && c != "0.0.0.0/0"])
-    error_message = "Each entry must be a valid CIDR, and 0.0.0.0/0 (the whole internet) is not allowed."
+    condition     = alltrue([for c in var.db_allowed_cidrs : try(cidrnetmask(c) != "0.0.0.0", false)])
+    error_message = "Each entry must be a valid IPv4 CIDR with a prefix length greater than 0."
   }
 }
 
