@@ -1,4 +1,4 @@
-// Run with: npm test   (from services/users-api). No AWS or database needed.
+// Run with: npm test   (from infra/modules/lambda/code). No AWS or database needed.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHandler } from "../src/handler.mjs";

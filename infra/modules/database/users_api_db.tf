@@ -20,4 +20,4 @@ resource "postgresql_grant" "api_user_connect" {
   privileges  = ["CONNECT"]
 }
 
-# Its grants on app.users are a Flyway migration (db/migrations/V2__grant_api_user.sql).
+# Its grants on app.users are a Flyway migration (migrations/V2__grant_api_user.sql).

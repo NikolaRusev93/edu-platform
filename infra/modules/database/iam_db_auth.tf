@@ -14,18 +14,18 @@ data "aws_iam_policy_document" "db_connect" {
     sid     = "ConnectAsIamDbUser"
     actions = ["rds-db:connect"]
     resources = [
-      "arn:aws:rds-db:${var.aws_region}:${data.aws_caller_identity.current.account_id}:dbuser:${aws_db_instance.postgres.resource_id}/${local.db_iam_user}"
+      "arn:aws:rds-db:${var.aws_region}:${var.account_id}:dbuser:${aws_db_instance.postgres.resource_id}/${local.db_iam_user}"
     ]
   }
 }
 
 resource "aws_iam_policy" "db_connect" {
-  name        = "${local.name}-db-connect"
+  name        = "${var.name}-db-connect"
   description = "Allow IAM authentication to ${aws_db_instance.postgres.identifier} as ${local.db_iam_user}"
   policy      = data.aws_iam_policy_document.db_connect.json
 }
 
 resource "aws_iam_user_policy_attachment" "db_connect" {
-  user       = var.db_iam_principal_user
+  user       = var.iam_principal_user
   policy_arn = aws_iam_policy.db_connect.arn
 }

@@ -4,24 +4,24 @@
 # clusters through the standard API that Terraform uses.)
 #
 # Step 4: the database lives in the PUBLIC subnets and is publicly accessible,
-# but the security group only lets in the IP ranges in var.db_allowed_cidrs.
+# but the security group only lets in the IP ranges in var.allowed_cidrs.
 
 resource "aws_db_subnet_group" "db" {
-  name        = "${local.name}-db"
-  description = "Public subnets for the ${local.name} PostgreSQL database"
-  subnet_ids  = module.vpc.public_subnets
+  name        = "${var.name}-db"
+  description = "Public subnets for the ${var.name} PostgreSQL database"
+  subnet_ids  = var.subnet_ids
 }
 
 resource "aws_security_group" "db" {
-  name        = "${local.name}-db"
-  description = "Access to the ${local.name} PostgreSQL database"
-  vpc_id      = module.vpc.vpc_id
+  name        = "${var.name}-db"
+  description = "Access to the ${var.name} PostgreSQL database"
+  vpc_id      = var.vpc_id
 }
 
 # Step 4: allow PostgreSQL (5432) only from the IP ranges you list in
 # terraform.tfvars (gitignored), e.g. your home IP as "x.x.x.x/32".
 resource "aws_vpc_security_group_ingress_rule" "db_postgres" {
-  for_each = toset(var.db_allowed_cidrs)
+  for_each = toset(var.allowed_cidrs)
 
   security_group_id = aws_security_group.db.id
   description       = "PostgreSQL from ${each.value}"
@@ -38,10 +38,10 @@ resource "aws_vpc_security_group_egress_rule" "db_all" {
 }
 
 resource "aws_db_instance" "postgres" {
-  identifier     = "${local.name}-postgres"
+  identifier     = "${var.name}-postgres"
   engine         = "postgres"
-  engine_version = var.postgres_engine_version
-  instance_class = var.db_instance_class
+  engine_version = var.engine_version
+  instance_class = var.instance_class
   db_name        = "edu"
 
   # Free tier: 20 GB of General Purpose SSD.

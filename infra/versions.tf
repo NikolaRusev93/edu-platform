@@ -40,3 +40,20 @@ provider "aws" {
     }
   }
 }
+
+# Logs in to PostgreSQL as the master user, so modules/database can create roles
+# and schemas in it. AWS generated the password and keeps it in Secrets Manager.
+data "aws_secretsmanager_secret_version" "db_master" {
+  secret_id = module.database.master_secret_arn
+}
+
+provider "postgresql" {
+  host            = module.database.address
+  port            = module.database.port
+  database        = module.database.db_name
+  username        = module.database.master_username
+  password        = jsondecode(data.aws_secretsmanager_secret_version.db_master.secret_string)["password"]
+  sslmode         = "require"
+  superuser       = false # the RDS master user is not a true superuser
+  connect_timeout = 15
+}

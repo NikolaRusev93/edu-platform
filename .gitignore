@@ -17,6 +17,8 @@ infra/.build/
 # AWS credentials must never be committed
 .aws/
 *.pem
+# ...except AWS's public certificates for RDS, which the Lambda needs.
+!infra/modules/lambda/code/certs/rds-global-bundle.pem
 
 # Node
 node_modules/

@@ -2,8 +2,9 @@
 // can be tested with a fake `query` function (see test/handler.test.mjs).
 //
 // Routes (API Gateway REST API, Lambda proxy integration). API Gateway already
-// checks request bodies against JSON schemas (infra/api_gateway.tf); these
-// checks stay as a second layer and cover what the gateway can't:
+// checks request bodies against JSON schemas
+// (infra/modules/api_gateway/main.tf); these checks stay as a second layer and
+// cover what the gateway can't:
 //   POST   /v1/users        create a user          -> 201 + user
 //   GET    /v1/users/{id}   read a user            -> 200 + user
 //   PUT    /v1/users/{id}   edit some or all fields -> 200 + user

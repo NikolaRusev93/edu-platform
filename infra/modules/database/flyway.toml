@@ -7,7 +7,7 @@
 
 [environments.default]
 user = "edu_iam_user"
-# The app schema is created by Terraform (infra/postgres.tf) and owned by
+# The app schema is created by Terraform (postgres.tf) and owned by
 # edu_iam_user. Flyway keeps its history table (flyway_schema_history) there too.
 schemas = ["app"]
 

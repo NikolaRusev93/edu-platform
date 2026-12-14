@@ -2,11 +2,11 @@
 // Run Flyway against the edu database as edu_iam_user, logged in with an IAM token.
 //
 // Usage, from the repo root:
-//   node scripts/flyway.mjs migrate     apply new migrations from db/migrations
+//   node scripts/flyway.mjs migrate     apply new migrations from infra/modules/database/migrations
 //   node scripts/flyway.mjs info        list migrations and which are applied
 //   node scripts/flyway.mjs validate    check applied migrations weren't edited
 //
-// Terraform runs `migrate` on every apply that changes db/migrations.
+// Terraform runs `migrate` on every apply that changes those files.
 // Needs: Flyway CLI, AWS CLI, Terraform (for the database host).
 
 import { spawnSync } from "node:child_process";
@@ -28,7 +28,7 @@ const quote = (a) => (/[\s"]/.test(a) ? `"${a.replaceAll('"', '\\"')}"` : a);
 const command = onWindows ? ["flyway", ...flywayArgs].map(quote).join(" ") : "flyway";
 
 const result = spawnSync(command, onWindows ? [] : flywayArgs, {
-  cwd: join(repoRoot, "db"),
+  cwd: join(repoRoot, "infra", "modules", "database"),
   stdio: "inherit",
   shell: onWindows,
   env: {

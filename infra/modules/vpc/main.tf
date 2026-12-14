@@ -7,7 +7,7 @@ module "vpc" {
   source  = "terraform-aws-modules/vpc/aws"
   version = "~> 6.0"
 
-  name = local.name
+  name = var.name
   cidr = var.vpc_cidr
 
   azs             = local.azs
@@ -21,6 +21,10 @@ module "vpc" {
   enable_dns_support   = true
 
   map_public_ip_on_launch = false
+}
+
+data "aws_availability_zones" "available" {
+  state = "available"
 }
 
 locals {

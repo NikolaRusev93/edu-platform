@@ -3,23 +3,33 @@ output "aws_account_id" {
 }
 
 output "vpc_id" {
-  value = module.vpc.vpc_id
+  value = module.network.vpc_id
 }
 
 output "public_subnet_ids" {
-  value = module.vpc.public_subnets
+  value = module.network.public_subnet_ids
 }
 
 output "private_subnet_ids" {
-  value = module.vpc.private_subnets
+  value = module.network.private_subnet_ids
 }
 
 output "db_endpoint" {
   description = "Hostname of the PostgreSQL database."
-  value       = aws_db_instance.postgres.address
+  value       = module.database.address
 }
 
 output "db_master_secret_arn" {
   description = "Secrets Manager secret holding the generated master password."
-  value       = aws_db_instance.postgres.master_user_secret[0].secret_arn
+  value       = module.database.master_secret_arn
+}
+
+output "api_url" {
+  description = "Base URL of the API, including the stage. Users live at <api_url>/v1/users."
+  value       = module.api_gateway.api_url
+}
+
+output "users_api_function_name" {
+  description = "Lambda function behind /v1/users (for logs: aws logs tail /aws/lambda/<name>)."
+  value       = module.lambda.function_name
 }

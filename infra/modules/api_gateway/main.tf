@@ -16,7 +16,7 @@
 # Throttling below caps how hard that can hit the database.
 
 resource "aws_api_gateway_rest_api" "main" {
-  name        = "${local.name}-api"
+  name        = "${var.name}-api"
   description = "Educational app API"
 
   endpoint_configuration {
@@ -28,7 +28,7 @@ resource "aws_api_gateway_rest_api" "main" {
 
 locals {
   # JSON Schema draft 4, the version API Gateway supports.
-  # Keep these rules in step with validateUser in services/users-api/src/handler.mjs.
+  # Keep these rules in step with validateUser in modules/lambda/code/src/handler.mjs.
   user_properties = {
     email = {
       type      = "string"
@@ -149,7 +149,7 @@ resource "aws_api_gateway_integration" "users" {
   http_method             = aws_api_gateway_method.users[each.key].http_method
   type                    = "AWS_PROXY"
   integration_http_method = "POST" # Lambda is always invoked with POST
-  uri                     = aws_lambda_function.users_api.invoke_arn
+  uri                     = var.users_lambda.invoke_arn
   timeout_milliseconds    = 12000 # a little longer than the Lambda timeout
 }
 
@@ -179,41 +179,15 @@ resource "aws_api_gateway_deployment" "main" {
   }
 }
 
-# REST APIs need a per-region IAM role in the account to write any logs.
-data "aws_iam_policy_document" "apigw_assume" {
-  statement {
-    actions = ["sts:AssumeRole"]
-    principals {
-      type        = "Service"
-      identifiers = ["apigateway.amazonaws.com"]
-    }
-  }
-}
-
-resource "aws_iam_role" "apigw_cloudwatch" {
-  name               = "${local.name}-apigw-cloudwatch"
-  assume_role_policy = data.aws_iam_policy_document.apigw_assume.json
-}
-
-resource "aws_iam_role_policy_attachment" "apigw_cloudwatch" {
-  role       = aws_iam_role.apigw_cloudwatch.name
-  policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonAPIGatewayPushToCloudWatchLogs"
-}
-
-resource "aws_api_gateway_account" "main" {
-  cloudwatch_role_arn = aws_iam_role.apigw_cloudwatch.arn
-  depends_on          = [aws_iam_role_policy_attachment.apigw_cloudwatch]
-}
-
 resource "aws_cloudwatch_log_group" "api_access" {
-  name              = "/aws/apigateway/${local.name}-api"
+  name              = "/aws/apigateway/${var.name}-api"
   retention_in_days = 14
 }
 
 resource "aws_api_gateway_stage" "main" {
   rest_api_id   = aws_api_gateway_rest_api.main.id
   deployment_id = aws_api_gateway_deployment.main.id
-  stage_name    = var.environment
+  stage_name    = var.stage_name
 
   access_log_settings {
     destination_arn = aws_cloudwatch_log_group.api_access.arn
@@ -229,8 +203,6 @@ resource "aws_api_gateway_stage" "main" {
       error           = "$context.integrationErrorMessage"
     })
   }
-
-  depends_on = [aws_api_gateway_account.main]
 }
 
 resource "aws_api_gateway_method_settings" "all" {
@@ -248,17 +220,7 @@ resource "aws_api_gateway_method_settings" "all" {
 resource "aws_lambda_permission" "api_invoke_users" {
   statement_id  = "AllowApiGatewayInvoke"
   action        = "lambda:InvokeFunction"
-  function_name = aws_lambda_function.users_api.function_name
+  function_name = var.users_lambda.function_name
   principal     = "apigateway.amazonaws.com"
   source_arn    = "${aws_api_gateway_rest_api.main.execution_arn}/*/*"
-}
-
-output "api_url" {
-  description = "Base URL of the API, including the stage. Users live at <api_url>/v1/users."
-  value       = aws_api_gateway_stage.main.invoke_url
-}
-
-output "users_api_function_name" {
-  description = "Lambda function behind /v1/users (for logs: aws logs tail /aws/lambda/<name>)."
-  value       = aws_lambda_function.users_api.function_name
 }
