@@ -20,23 +20,4 @@ resource "postgresql_grant" "api_user_connect" {
   privileges  = ["CONNECT"]
 }
 
-# The table belongs to edu_iam_user (it was created by that login in step 7),
-# so the grants on it are run as edu_iam_user too, the same way as the table SQL.
-resource "terraform_data" "api_user_grants" {
-  triggers_replace = {
-    sql   = filesha256("${path.module}/../sql/002_grant_api_user.sql")
-    role  = postgresql_role.api_user.id
-    table = terraform_data.users_table.id
-  }
-
-  provisioner "local-exec" {
-    interpreter = ["PowerShell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File"]
-    command     = "${path.module}/../scripts/run-sql.ps1"
-    environment = {
-      DB_HOST  = aws_db_instance.postgres.address
-      SQL_FILE = abspath("${path.module}/../sql/002_grant_api_user.sql")
-    }
-  }
-
-  depends_on = [postgresql_grant.api_user_connect]
-}
+# Its grants on app.users are a Flyway migration (db/migrations/V2__grant_api_user.sql).

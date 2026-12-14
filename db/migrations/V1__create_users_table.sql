@@ -1,5 +1,7 @@
--- Step 7: user table for the educational app.
--- Safe to run more than once.
+-- Users of the educational app.
+--
+-- IF NOT EXISTS is only here because databases created before Flyway was
+-- introduced already have this table. New migrations don't need it.
 
 CREATE TABLE IF NOT EXISTS app.users (
     id          bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,

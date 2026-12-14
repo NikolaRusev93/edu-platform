@@ -1,4 +1,4 @@
-# Steps 6-7: manage objects INSIDE PostgreSQL with the cyrilgdn/postgresql provider.
+# Steps 6-7: manage roles and schemas INSIDE PostgreSQL with the cyrilgdn/postgresql provider.
 #
 # Terraform logs in as the master user, whose password AWS generated and keeps
 # in Secrets Manager (step 3). Note: the password is read into Terraform state,
@@ -43,22 +43,4 @@ resource "postgresql_schema" "app" {
   depends_on = [postgresql_grant.iam_user_connect]
 }
 
-# The PostgreSQL provider has no table resource, so Terraform runs a SQL file
-# with psql, logged in as edu_iam_user with an IAM token (steps 5-6).
-# It re-runs whenever the SQL file changes; the SQL itself is idempotent.
-resource "terraform_data" "users_table" {
-  triggers_replace = {
-    sql    = filesha256("${path.module}/../sql/001_create_users.sql")
-    schema = postgresql_schema.app.id
-  }
-
-  provisioner "local-exec" {
-    interpreter = ["PowerShell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File"]
-    command     = "${path.module}/../scripts/run-sql.ps1"
-    # Arguments go via environment so the endpoint never needs quoting.
-    environment = {
-      DB_HOST  = aws_db_instance.postgres.address
-      SQL_FILE = abspath("${path.module}/../sql/001_create_users.sql")
-    }
-  }
-}
+# Tables and grants inside the schema are Flyway migrations: see db_migrations.tf.

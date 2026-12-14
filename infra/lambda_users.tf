@@ -61,6 +61,7 @@ resource "aws_iam_role_policy" "users_api_db_connect" {
 
 # --- Network -----------------------------------------------------------------
 
+# this should be in the db module
 resource "aws_security_group" "users_api" {
   name        = "${local.name}-users-api"
   description = "Users API Lambda: outbound to PostgreSQL only"
@@ -96,7 +97,7 @@ resource "aws_lambda_function" "users_api" {
   function_name    = "${local.name}-users-api"
   description      = "Create, read, edit and delete users in app.users"
   role             = aws_iam_role.users_api.arn
-  runtime          = "nodejs22.x"
+  runtime          = "nodejs22.x" //node.js version is too old. Lets use 26
   architectures    = ["arm64"]
   handler          = "src/index.handler"
   filename         = data.archive_file.users_api.output_path
@@ -128,6 +129,6 @@ resource "aws_lambda_function" "users_api" {
   depends_on = [
     aws_cloudwatch_log_group.users_api,
     aws_iam_role_policy_attachment.users_api_vpc,
-    terraform_data.api_user_grants,
+    terraform_data.db_migrations, # app.users exists and edu_api may use it
   ]
 }
