@@ -1,0 +1,24 @@
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraform.tfstate.lock.info
+infra/.build/
+
+# AWS credentials must never be committed
+.aws/
+*.pem
+# ...except AWS's public certificates for RDS, which the Lambda needs.
+!infra/modules/lambda/code/certs/rds-global-bundle.pem
+
+# Node
+node_modules/

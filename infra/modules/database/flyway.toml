@@ -1,0 +1,24 @@
+# Flyway settings for the edu database (Flyway 10 or later, TOML format).
+#
+# Don't run `flyway` directly: use `node scripts/flyway.mjs <command>` from the
+# repo root. That script looks up the database host, gets a 15-minute IAM token
+# for edu_iam_user and passes them to Flyway as FLYWAY_URL and FLYWAY_PASSWORD,
+# so no password is ever stored in this file or anywhere else.
+
+[environments.default]
+user = "edu_iam_user"
+# The app schema is created by Terraform (postgres.tf) and owned by
+# edu_iam_user. Flyway keeps its history table (flyway_schema_history) there too.
+schemas = ["app"]
+
+[flyway]
+locations = ["filesystem:migrations"]
+createSchemas = false
+validateMigrationNaming = true
+
+# The first deployment created app.users before Flyway was used, so the schema
+# is not empty on that database. Baselining at version 0 makes Flyway accept it
+# and still apply V1 and V2, which are written to be safe on that database.
+# On an empty schema this setting does nothing.
+baselineOnMigrate = true
+baselineVersion = "0"
